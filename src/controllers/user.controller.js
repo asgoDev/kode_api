@@ -1,13 +1,9 @@
-// src/routes/auth.js
-import express from "express";
+// src/controllers/user.controller.js
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
-const router = express.Router();
-
-// Registro inicial (solo para crear el admin una vez)
-router.post("/register", async (req, res) => {
+export const registerUser = async (req, res) => {
   try {
     const { username, password } = req.body;
     const hashed = await bcrypt.hash(password, 10);
@@ -15,14 +11,13 @@ router.post("/register", async (req, res) => {
     const newUser = new User({ username, password: hashed });
     await newUser.save();
 
-    res.json({ message: "Usuario registrado" });
+    res.json({ message: "Usuario registrado correctamente" });
   } catch (error) {
     res.status(400).json({ error: "Error registrando usuario" });
   }
-});
+};
 
-// Login
-router.post("/login", async (req, res) => {
+export const loginUser = async (req, res) => {
   try {
     const { username, password } = req.body;
     const user = await User.findOne({ username });
@@ -41,10 +36,9 @@ router.post("/login", async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: "Error en login" });
   }
-});
+};
 
-// Ruta protegida de prueba
-router.get("/welcome", (req, res) => {
+export const welcomeMessage = (req, res) => {
   const authHeader = req.headers["authorization"];
   const token = authHeader && authHeader.split(" ")[1];
 
@@ -54,6 +48,4 @@ router.get("/welcome", (req, res) => {
     if (err) return res.sendStatus(403);
     res.json({ message: `Bienvenido al sistema, usuario ${user.id}` });
   });
-});
-
-export default router;
+};
