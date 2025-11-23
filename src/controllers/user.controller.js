@@ -1,8 +1,9 @@
+import { success } from "zod";
 import User from "../models/user.model.js";
 import { hashPassword, comparePassword } from "../utils/hash.js";
 import { signToken } from "../utils/jwt.js";
 
-export const registerUser = async (req, res) => {
+export const registerUser = async (req, res, next) => {
   try {
     let { username, password, role } = req.body;
 
@@ -12,18 +13,16 @@ export const registerUser = async (req, res) => {
     await newUser.save();
 
     res.status(201).json({
+      success: true,
       message: "Usuario registrado correctamente",
       userId: newUser._id,
     });
   } catch (err) {
-    res.status(400).json({
-      error: "No se pudo registrar el usuario",
-      details: err.message,
-    });
+    next(err);
   }
 };
 
-export const loginUser = async (req, res) => {
+export const loginUser = async (req, res, next) => {
   try {
     const { username, password } = req.body;
 
@@ -38,20 +37,19 @@ export const loginUser = async (req, res) => {
     const token = signToken(user);
 
     res.json({
+      success: true,
       message: "Inicio de sesión exitoso",
       token,
       role: user.role,
     });
   } catch (err) {
-    res.status(500).json({
-      error: "Error en el proceso de login",
-      details: err.message,
-    });
+    next(err);
   }
 };
 
-export const welcomeMessage = (req, res) => {
+export const welcomeMessage = (req, res, next) => {
   res.json({
+    success: true,
     message: `Bienvenido al sistema, usuario ${req.user.username}`,
     role: req.user.role,
   });

@@ -1,7 +1,7 @@
 import Barber from "../models/barber.model.js";
 import { hashPassword } from "../utils/hash.js";
 
-export const registerBarber = async (req, res) => {
+export const registerBarber = async (req, res, next) => {
   try {
     const data = req.body;
     // hashear password
@@ -15,22 +15,16 @@ export const registerBarber = async (req, res) => {
       barberId: newBarber._id,
     });
   } catch (err) {
-    res.status(400).json({
-      error: "No se pudo registrar el barbero",
-      details: err.message,
-    });
+    next();
   }
 };
 
-export const getBarbers = async (req, res) => {
+export const getBarbers = async (req, res, next) => {
   try {
     const barbers = await Barber.find().select("-password -__v");
 
     res.status(200).json(barbers);
   } catch (err) {
-    res.status(500).json({
-      error: "Error obteniendo barberos",
-      details: err.message,
-    });
+    next();
   }
 };
